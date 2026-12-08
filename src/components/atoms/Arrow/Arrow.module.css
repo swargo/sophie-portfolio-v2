@@ -1,0 +1,20 @@
+.arrow {
+  width: auto;
+  height: 0.75em;
+  aspect-ratio: 40 / 24;
+  flex: none;
+  overflow: visible;
+}
+
+.shaft,
+.head {
+  stroke: currentColor;
+  /* Scales with the icon, so weight stays proportional to the text.
+     Override --arrow-stroke-width to match lighter or heavier type. */
+  stroke-width: var(--arrow-stroke-width, 2.25);
+  stroke-linecap: square;
+}
+
+.head {
+  stroke-linejoin: miter;
+}

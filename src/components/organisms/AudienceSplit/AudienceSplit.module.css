@@ -1,0 +1,139 @@
+.nav {
+  min-height: 100dvh;
+}
+
+.list {
+  --_grow: 1.08fr;
+  --_shrink: 0.92fr;
+
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  min-height: 100dvh;
+  transition:
+    grid-template-columns var(--motion-duration-slow)
+      var(--motion-ease-standard),
+    grid-template-rows var(--motion-duration-slow) var(--motion-ease-standard);
+}
+
+/* The active half widens slightly — on hover, or on keyboard focus. */
+.list:has(> [data-side="start"] :focus-visible) {
+  grid-template-columns: var(--_grow) var(--_shrink);
+}
+
+.list:has(> [data-side="end"] :focus-visible) {
+  grid-template-columns: var(--_shrink) var(--_grow);
+}
+
+@media (hover: hover) {
+  .list:has(> [data-side="start"]:hover) {
+    grid-template-columns: var(--_grow) var(--_shrink);
+  }
+
+  .list:has(> [data-side="end"]:hover) {
+    grid-template-columns: var(--_shrink) var(--_grow);
+  }
+}
+
+.panel {
+  position: relative;
+  display: grid;
+  min-width: 0;
+  padding: var(--space-12) clamp(var(--space-6), 6vw, var(--space-16));
+  overflow: hidden;
+  background-color: var(--color-surface);
+  color: var(--color-text);
+  transition: background-color var(--motion-duration-base)
+    var(--motion-ease-standard);
+}
+
+@media (hover: hover) {
+  .panel:hover {
+    background-color: var(--color-surface-hover);
+  }
+}
+
+/* Offset composition: start word sits high and hugs the seam,
+   end word sits low and hugs the seam from the other side. */
+.panel[data-side="start"] {
+  grid-template-rows: 3fr auto 5fr;
+  justify-items: end;
+}
+
+.panel[data-side="end"] {
+  grid-template-rows: 5fr auto 3fr;
+  justify-items: start;
+  /* Invisible normally; becomes a visible divider in forced-colors mode,
+     where the two background colors are replaced by a single system color. */
+  border-inline-start: 1px solid transparent;
+}
+
+.link {
+  grid-row: 2;
+}
+
+/* ─── Takeover ─────────────────────────────────────────────────────── */
+
+/* Full-screen layer in the chosen tone. Its clip-path is animated from
+   script (see usePageTakeover); hidden until a panel is chosen. */
+.takeover {
+  position: fixed;
+  inset: 0;
+  z-index: 1;
+  visibility: hidden;
+  pointer-events: none;
+  background-color: var(--color-surface);
+}
+
+.takeover[data-active] {
+  visibility: visible;
+}
+
+/* The chosen panel rides above the layer so its word stays put while the
+   color spreads, then fades out just before the new page arrives. */
+.panel[data-active] {
+  z-index: 2;
+  background-color: var(--color-surface);
+}
+
+.panel[data-active] .link {
+  opacity: 0;
+  transition: opacity var(--motion-duration-base) var(--motion-ease-standard)
+    calc(var(--motion-duration-takeover) - var(--motion-duration-base));
+}
+
+/* ─── Stacked (below --bp-split) ───────────────────────────────────── */
+
+@media (max-width: 48em) {
+  .list {
+    grid-template-columns: none;
+    grid-template-rows: 1fr 1fr;
+  }
+
+  .list:has(> [data-side="start"] :focus-visible) {
+    grid-template-columns: none;
+    grid-template-rows: var(--_grow) var(--_shrink);
+  }
+
+  .list:has(> [data-side="end"] :focus-visible) {
+    grid-template-columns: none;
+    grid-template-rows: var(--_shrink) var(--_grow);
+  }
+
+  .panel {
+    /* Keep a single word from overflowing a narrow panel when the user has
+       enlarged their default text size. */
+    --text-display-size: min(var(--font-size-800), 12vw);
+  }
+
+  .panel[data-side="start"] {
+    grid-template-rows: 3fr auto 2fr;
+    justify-items: start;
+  }
+
+  .panel[data-side="end"] {
+    grid-template-rows: 2fr auto 3fr;
+    justify-items: end;
+    border-inline-start: 0;
+    border-block-start: 1px solid transparent;
+  }
+}

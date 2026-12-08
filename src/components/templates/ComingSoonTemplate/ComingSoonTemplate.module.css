@@ -1,0 +1,30 @@
+.main {
+  min-height: 100dvh;
+  display: grid;
+  align-items: center;
+  padding: var(--space-12) clamp(var(--space-6), 8vw, var(--space-16));
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.inner {
+  display: grid;
+  gap: var(--space-4);
+  max-width: 48rem;
+  animation: enter var(--motion-duration-enter) var(--motion-ease-standard) both;
+}
+
+@keyframes enter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--motion-enter-distance), 0);
+  }
+}
+
+.back {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  justify-self: start;
+  margin-block-end: var(--space-8);
+}

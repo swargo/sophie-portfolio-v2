@@ -1,0 +1,164 @@
+/*
+ * Design tokens
+ *
+ * Three tiers:
+ *   1. Primitives — raw values. Never referenced by components directly.
+ *   2. Semantic   — intent-based aliases (surface, foreground, motion…).
+ *   3. Component  — scoped to a component's module (prefixed `--_` there).
+ *
+ * Tones: any element with `data-tone="light" | "dark"` remaps the semantic
+ * color tokens, so a component renders correctly on either surface without
+ * knowing which one it is on.
+ *
+ * Breakpoints can't be custom properties inside media queries, so they are
+ * documented here and hard-coded in modules:
+ *   --bp-split: 48em  (below this, split layouts stack vertically)
+ */
+
+:root {
+  /* ─── 1. Primitives ─────────────────────────────────────────────── */
+
+  /* Neutral scale */
+  --gray-0: #ffffff;
+  --gray-50: #f5f5f4;
+  --gray-100: #e9e9e7;
+  --gray-400: #a3a39e;
+  --gray-600: #62625e;
+  --gray-900: #121212;
+  --gray-1000: #000000;
+
+  /* Type */
+  --font-family-sans:
+    var(--font-raleway), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
+    sans-serif;
+  --font-weight-extralight: 200;
+  --font-weight-regular: 400;
+  --font-weight-medium: 500;
+
+  /* Fluid type scale: min @ 20rem viewport → max @ 90rem viewport */
+  --font-size-100: 0.875rem;
+  --font-size-200: 1rem;
+  --font-size-300: clamp(1.125rem, 1.06rem + 0.32vw, 1.375rem);
+  --font-size-600: clamp(2rem, 1.43rem + 2.86vw, 4rem);
+  --font-size-800: clamp(2rem, 0.9rem + 3vw, 4.75rem);
+
+  --line-height-tight: 1;
+  --line-height-snug: 1.2;
+  --line-height-body: 1.55;
+
+  --letter-spacing-tight: -0.035em;
+  --letter-spacing-snug: -0.02em;
+  --letter-spacing-normal: 0;
+  --letter-spacing-wide: 0.08em;
+
+  /* Space (4px base) */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Motion primitives */
+  --duration-100: 150ms;
+  --duration-200: 300ms;
+  --duration-400: 600ms;
+  --duration-600: 1000ms;
+  --duration-takeover: 850ms;
+  --duration-ambient-a: 7s;
+  --duration-ambient-b: 9.5s;
+
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out-sine: cubic-bezier(0.37, 0, 0.63, 1);
+  --ease-in-out-quart: cubic-bezier(0.76, 0, 0.24, 1);
+
+  /* ─── 2. Semantic ───────────────────────────────────────────────── */
+
+  /* Color (light tone is the default) */
+  --color-surface: var(--gray-0);
+  --color-surface-hover: var(--gray-50);
+  --color-text: var(--gray-1000);
+  --color-text-muted: var(--gray-600);
+
+  /* Focus */
+  --focus-ring-color: var(--color-text);
+  --focus-ring-width: 2px;
+  --focus-ring-offset: 3px;
+
+  /* Typography roles */
+  --text-display-size: var(--font-size-800);
+  --text-display-weight: var(--font-weight-extralight);
+  --text-display-tracking: var(--letter-spacing-snug);
+  --text-title-size: var(--font-size-600);
+  --text-body-size: var(--font-size-300);
+  --text-caption-size: var(--font-size-100);
+
+  /* Motion roles */
+  --motion-duration-quick: var(--duration-100);
+  --motion-duration-base: var(--duration-200);
+  --motion-duration-slow: var(--duration-400);
+  --motion-duration-enter: var(--duration-600);
+  --motion-ease-standard: var(--ease-out-expo);
+  --motion-ease-ambient: var(--ease-in-out-sine);
+  --motion-ease-emphasized: var(--ease-in-out-quart);
+
+  /* Page takeover: chosen color grows over the page before navigating */
+  --motion-duration-takeover: var(--duration-takeover);
+
+  /* Ambient "float": slow, small drift */
+  --motion-float-duration-a: var(--duration-ambient-a);
+  --motion-float-duration-b: var(--duration-ambient-b);
+  --motion-float-distance: 0.4rem;
+  --motion-float-rotate: 0.6deg;
+
+  /* Entrance + interaction distances */
+  --motion-enter-distance: 1.25rem;
+  --motion-enter-blur: 6px;
+  --motion-nudge-distance: 0.5rem;
+}
+
+/* ─── Tones ────────────────────────────────────────────────────────── */
+
+[data-tone="light"] {
+  --color-surface: var(--gray-0);
+  --color-surface-hover: var(--gray-50);
+  --color-text: var(--gray-1000);
+  --color-text-muted: var(--gray-600);
+  --focus-ring-color: var(--gray-1000);
+  color-scheme: light;
+}
+
+[data-tone="dark"] {
+  --color-surface: var(--gray-1000);
+  --color-surface-hover: var(--gray-900);
+  --color-text: var(--gray-0);
+  --color-text-muted: var(--gray-400);
+  --focus-ring-color: var(--gray-0);
+  color-scheme: dark;
+}
+
+/* ─── Reduced motion ───────────────────────────────────────────────── */
+
+/*
+ * Motion is disabled at the token level: every duration and distance
+ * collapses to zero, so components need no media queries of their own.
+ * State changes (color, opacity) still happen — they just happen instantly.
+ */
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --motion-duration-quick: 0ms;
+    --motion-duration-base: 0ms;
+    --motion-duration-slow: 0ms;
+    --motion-duration-enter: 0ms;
+    --motion-duration-takeover: 0ms;
+    --motion-float-duration-a: 0s;
+    --motion-float-duration-b: 0s;
+    --motion-float-distance: 0;
+    --motion-float-rotate: 0deg;
+    --motion-enter-distance: 0;
+    --motion-enter-blur: 0;
+    --motion-nudge-distance: 0;
+  }
+}

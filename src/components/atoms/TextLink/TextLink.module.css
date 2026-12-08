@@ -1,0 +1,13 @@
+.link {
+  color: inherit;
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.25em;
+  transition: text-underline-offset var(--motion-duration-quick)
+    var(--motion-ease-standard);
+}
+
+.link:hover {
+  text-decoration-thickness: 2px;
+  text-underline-offset: 0.35em;
+}
