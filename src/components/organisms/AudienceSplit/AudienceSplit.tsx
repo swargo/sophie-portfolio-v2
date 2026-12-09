@@ -1,6 +1,7 @@
 "use client";
 
 import type { ArrowDirection } from "@/components/atoms/Arrow";
+import { ParticleField } from "@/components/atoms/ParticleField";
 import { AudienceLink } from "@/components/molecules/AudienceLink";
 import { usePageTakeover } from "@/hooks/usePageTakeover";
 import styles from "./AudienceSplit.module.css";
@@ -31,6 +32,9 @@ const STACKED_QUERY = "(max-width: 48em)";
  *
  * Choosing a panel floods the page with its color before navigating: a wipe
  * in the arrow's direction side by side, a radial bloom when stacked.
+ *
+ * A single particle layer spans both panels and inverts against whichever
+ * surface is beneath each dot.
  */
 export function AudienceSplit({ label, options }: AudienceSplitProps) {
   const { overlayRef, active, takeover } = usePageTakeover();
@@ -70,6 +74,7 @@ export function AudienceSplit({ label, options }: AudienceSplitProps) {
           </li>
         ))}
       </ul>
+      <ParticleField className={styles.particles} />
       <div
         ref={overlayRef}
         className={styles.takeover}

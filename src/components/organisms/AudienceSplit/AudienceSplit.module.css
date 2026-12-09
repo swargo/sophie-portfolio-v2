@@ -1,4 +1,5 @@
 .nav {
+  position: relative;
   min-height: 100dvh;
 }
 
@@ -69,6 +70,39 @@
 
 .link {
   grid-row: 2;
+}
+
+/* ─── Particles ────────────────────────────────────────────────────── */
+
+/* One layer over both panels; the difference blend makes each dot black on
+   the light panel and white on the dark one, wherever the seam moves.
+   Stacked above the takeover layer too, so dots keep inverting as the color
+   spreads beneath them. */
+.particles {
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  color: var(--color-blend-invert);
+  mix-blend-mode: difference;
+  transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
+  /* Fades in once the words have arrived. `backwards` (not `both`) so the
+     takeover rule below can still change opacity afterwards. */
+  animation: particles-in var(--motion-duration-enter)
+    var(--motion-ease-standard) var(--motion-duration-slow) backwards;
+}
+
+@keyframes particles-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Fade out alongside the chosen word, just before the new page arrives. */
+.nav:has(.takeover[data-active]) .particles {
+  opacity: 0;
+  transition-delay: calc(
+    var(--motion-duration-takeover) - var(--motion-duration-base)
+  );
 }
 
 /* ─── Takeover ─────────────────────────────────────────────────────── */

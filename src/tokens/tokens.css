@@ -82,6 +82,10 @@
   --color-text: var(--gray-1000);
   --color-text-muted: var(--gray-600);
 
+  /* Paired with mix-blend-mode: difference, this renders as the inverse of
+     whatever surface it sits on (black on white, white on black). */
+  --color-blend-invert: var(--gray-0);
+
   /* Focus */
   --focus-ring-color: var(--color-text);
   --focus-ring-width: 2px;
