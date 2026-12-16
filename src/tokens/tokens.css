@@ -2,18 +2,29 @@
  * Design tokens
  *
  * Three tiers:
- *   1. Primitives — raw values. Never referenced by components directly.
- *   2. Semantic   — intent-based aliases (surface, foreground, motion…).
- *   3. Component  — scoped to a component's module (prefixed `--_` there).
+ *   1. Primitives: raw values, never used by components directly.
+ *   2. Semantic: intent-based aliases (surface, text, motion...).
+ *   3. Component: private to a module, prefixed `--_`.
  *
- * Tones: any element with `data-tone="light" | "dark"` remaps the semantic
- * color tokens, so a component renders correctly on either surface without
- * knowing which one it is on.
+ * Tones: `data-tone="light" | "dark"` remaps the semantic colors for a
+ * subtree, so components render correctly on either surface.
  *
- * Breakpoints can't be custom properties inside media queries, so they are
- * documented here and hard-coded in modules:
- *   --bp-split: 48em  (below this, split layouts stack vertically)
+ * Breakpoints are hard-coded in modules (media queries can't read custom
+ * properties): 40em, 48em (the landing split stacks), 56em, 64em.
  */
+
+/* Registered so script reads resolved values ("0.85s"), not calc() strings. */
+@property --motion-on {
+  syntax: "<number>";
+  inherits: true;
+  initial-value: 1;
+}
+
+@property --motion-duration-takeover {
+  syntax: "<time>";
+  inherits: true;
+  initial-value: 0s;
+}
 
 :root {
   /* ─── 1. Primitives ─────────────────────────────────────────────── */
@@ -23,15 +34,23 @@
   --gray-50: #f5f5f4;
   --gray-100: #e9e9e7;
   --gray-400: #a3a39e;
+  --gray-500: #7a7a76;
   --gray-600: #62625e;
+  --gray-700: #3d3d3a;
+  --gray-800: #262625;
   --gray-900: #121212;
   --gray-1000: #000000;
+
+  /* Accent: used sparingly, for status only */
+  --red-400: #ff6b6b;
+  --red-700: #b0001a;
 
   /* Type */
   --font-family-sans:
     var(--font-raleway), ui-sans-serif, system-ui, -apple-system, "Segoe UI",
     sans-serif;
   --font-weight-extralight: 200;
+  --font-weight-light: 300;
   --font-weight-regular: 400;
   --font-weight-medium: 500;
 
@@ -39,16 +58,19 @@
   --font-size-100: 0.875rem;
   --font-size-200: 1rem;
   --font-size-300: clamp(1.125rem, 1.06rem + 0.32vw, 1.375rem);
+  --font-size-500: clamp(1.5rem, 1.21rem + 1.43vw, 2.5rem);
   --font-size-600: clamp(2rem, 1.43rem + 2.86vw, 4rem);
+  --font-size-700: clamp(2.5rem, 1.57rem + 4.64vw, 5.75rem);
+  --font-size-900: clamp(7rem, 3.5rem + 17.5vw, 16rem);
   --font-size-800: clamp(2rem, 0.9rem + 3vw, 4.75rem);
 
   --line-height-tight: 1;
+  --line-height-heading: 1.05;
   --line-height-snug: 1.2;
   --line-height-body: 1.55;
 
   --letter-spacing-tight: -0.035em;
   --letter-spacing-snug: -0.02em;
-  --letter-spacing-normal: 0;
   --letter-spacing-wide: 0.08em;
 
   /* Space (4px base) */
@@ -60,6 +82,14 @@
   --space-8: 2rem;
   --space-12: 3rem;
   --space-16: 4rem;
+  --space-24: 6rem;
+  --space-32: 8rem;
+
+  /* Layout */
+  --size-content-max: 76rem;
+  --size-header-height: 4.5rem;
+  --radius-small: 0.375rem;
+  --radius-pill: 999px;
 
   /* Motion primitives */
   --duration-100: 150ms;
@@ -81,6 +111,16 @@
   --color-surface-hover: var(--gray-50);
   --color-text: var(--gray-1000);
   --color-text-muted: var(--gray-600);
+  --color-border: var(--gray-100);
+  --color-surface-raised: var(--gray-50);
+  /* Purely decorative strokes (outlined numerals, rules); no contrast need. */
+  --color-decoration: var(--gray-100);
+
+  /* Form control boundaries: at least 3:1 against both tones (WCAG 1.4.11). */
+  --color-border-control: var(--gray-500);
+
+  /* Status: draws attention to in-progress or important states. */
+  --color-status: var(--red-700);
 
   /* Paired with mix-blend-mode: difference, this renders as the inverse of
      whatever surface it sits on (black on white, white on black). */
@@ -95,50 +135,86 @@
   --text-display-size: var(--font-size-800);
   --text-display-weight: var(--font-weight-extralight);
   --text-display-tracking: var(--letter-spacing-snug);
+  --text-headline-size: var(--font-size-700);
   --text-title-size: var(--font-size-600);
   --text-body-size: var(--font-size-300);
   --text-caption-size: var(--font-size-100);
 
-  /* Motion roles */
-  --motion-duration-quick: var(--duration-100);
-  --motion-duration-base: var(--duration-200);
-  --motion-duration-slow: var(--duration-400);
-  --motion-duration-enter: var(--duration-600);
+  /* Motion roles
+     --motion-on is the single motion switch: 1 for full motion, 0 for
+     reduced. Every motion token scales by it, so the OS setting and the
+     Pause motion control both just flip this one value. */
+  --motion-on: 1;
+
+  --motion-duration-quick: calc(var(--duration-100) * var(--motion-on));
+  --motion-duration-base: calc(var(--duration-200) * var(--motion-on));
+  --motion-duration-slow: calc(var(--duration-400) * var(--motion-on));
+  --motion-duration-enter: calc(var(--duration-600) * var(--motion-on));
   --motion-ease-standard: var(--ease-out-expo);
   --motion-ease-ambient: var(--ease-in-out-sine);
   --motion-ease-emphasized: var(--ease-in-out-quart);
 
   /* Page takeover: chosen color grows over the page before navigating */
-  --motion-duration-takeover: var(--duration-takeover);
+  --motion-duration-takeover: calc(var(--duration-takeover) * var(--motion-on));
 
   /* Ambient "float": slow, small drift */
-  --motion-float-duration-a: var(--duration-ambient-a);
-  --motion-float-duration-b: var(--duration-ambient-b);
-  --motion-float-distance: 0.4rem;
-  --motion-float-rotate: 0.6deg;
+  --motion-float-duration-a: calc(var(--duration-ambient-a) * var(--motion-on));
+  --motion-float-duration-b: calc(var(--duration-ambient-b) * var(--motion-on));
+  --motion-float-distance: calc(0.4rem * var(--motion-on));
+  --motion-float-rotate: calc(0.6deg * var(--motion-on));
 
   /* Entrance + interaction distances */
-  --motion-enter-distance: 1.25rem;
-  --motion-enter-blur: 6px;
-  --motion-nudge-distance: 0.5rem;
+  --motion-enter-distance: calc(1.25rem * var(--motion-on));
+  --motion-enter-blur: calc(6px * var(--motion-on));
+  --motion-nudge-distance: calc(0.5rem * var(--motion-on));
+
+  /* Scroll experience */
+  --motion-scroll-behavior: smooth;
+  --motion-reveal-distance: calc(3rem * var(--motion-on));
+  /* Content dims and drifts up as it scrolls away beneath the header. */
+  --motion-recede-distance: calc(2rem * var(--motion-on));
+  --motion-recede-scale: calc(1 - 0.03 * var(--motion-on));
+  --motion-recede-opacity: 0.15;
+  --motion-parallax-distance: calc(12vh * var(--motion-on));
+  --motion-word-stagger: calc(70ms * var(--motion-on));
+  --motion-hover-scale: calc(1 + 0.03 * var(--motion-on));
+  --motion-cue-duration: calc(2.4s * var(--motion-on));
+  --motion-pulse-duration: calc(2s * var(--motion-on));
+  /* Multiplies every choreographed delay; 0 makes everything appear at once. */
+  --motion-delay-scale: var(--motion-on);
+
+  /* Layout roles */
+  --layout-gutter: clamp(var(--space-6), 5vw, var(--space-16));
+  --layout-section-padding: clamp(var(--space-16), 10vh, var(--space-32));
 }
 
 /* ─── Tones ────────────────────────────────────────────────────────── */
 
-[data-tone="light"] {
+[data-tone="light"],
+:root[data-page-tone="light"] {
   --color-surface: var(--gray-0);
   --color-surface-hover: var(--gray-50);
+  --color-surface-raised: var(--gray-50);
   --color-text: var(--gray-1000);
   --color-text-muted: var(--gray-600);
+  --color-border: var(--gray-100);
+  --color-status: var(--red-700);
   --focus-ring-color: var(--gray-1000);
   color-scheme: light;
 }
 
-[data-tone="dark"] {
+/* data-tone scopes a tone to a subtree. data-page-tone on <html> (set by the
+   PageTone component) extends it to the whole document, overscroll included. */
+[data-tone="dark"],
+:root[data-page-tone="dark"] {
   --color-surface: var(--gray-1000);
   --color-surface-hover: var(--gray-900);
+  --color-surface-raised: var(--gray-900);
   --color-text: var(--gray-0);
   --color-text-muted: var(--gray-400);
+  --color-border: var(--gray-800);
+  --color-status: var(--red-400);
+  --color-decoration: var(--gray-700);
   --focus-ring-color: var(--gray-0);
   color-scheme: dark;
 }
@@ -146,23 +222,19 @@
 /* ─── Reduced motion ───────────────────────────────────────────────── */
 
 /*
- * Motion is disabled at the token level: every duration and distance
- * collapses to zero, so components need no media queries of their own.
- * State changes (color, opacity) still happen — they just happen instantly.
+ * The OS "reduce motion" setting and the Pause motion control
+ * (data-motion="paused" on <html>) both flip the switch. Durations and
+ * distances collapse to zero; color and opacity changes still happen, just
+ * instantly.
  */
 @media (prefers-reduced-motion: reduce) {
   :root {
-    --motion-duration-quick: 0ms;
-    --motion-duration-base: 0ms;
-    --motion-duration-slow: 0ms;
-    --motion-duration-enter: 0ms;
-    --motion-duration-takeover: 0ms;
-    --motion-float-duration-a: 0s;
-    --motion-float-duration-b: 0s;
-    --motion-float-distance: 0;
-    --motion-float-rotate: 0deg;
-    --motion-enter-distance: 0;
-    --motion-enter-blur: 0;
-    --motion-nudge-distance: 0;
+    --motion-on: 0;
+    --motion-scroll-behavior: auto;
   }
+}
+
+:root[data-motion="paused"] {
+  --motion-on: 0;
+  --motion-scroll-behavior: auto;
 }

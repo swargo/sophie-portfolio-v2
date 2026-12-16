@@ -1,15 +1,13 @@
 "use client";
 
 import { useEffect, useRef } from "react";
+import { isMotionOff, subscribeToMotion } from "@/hooks/motion";
+import { cx } from "@/utils/cx";
 import styles from "./ParticleField.module.css";
 
 export interface ParticleFieldProps {
   /** Particles per 10,000 px² of canvas. */
   density?: number;
-  /** Upper bound regardless of canvas size. */
-  maxParticles?: number;
-  /** Gently push particles away from a fine pointer (mouse, trackpad). */
-  interactive?: boolean;
   className?: string;
 }
 
@@ -27,9 +25,12 @@ interface Particle {
   twinklePhase: number;
 }
 
+const MAX_PARTICLES = 140;
 const WANDER = 0.6; // radians/s of random heading drift
+const TWINKLE = 0.15; // alpha swing
 const POINTER_RADIUS = 120; // px
-const POINTER_STRENGTH = 90; // px/s at the pointer's center
+const POINTER_STRENGTH = 360; // px/s² at the pointer's center
+const POINTER_ACTIVE_MS = 100; // a resting cursor stops pushing after this
 const PUSH_DECAY = 0.94; // per frame at 60fps
 const EDGE = 8; // px beyond the edge before wrapping
 
@@ -51,13 +52,11 @@ function createParticle(width: number, height: number): Particle {
 }
 
 /**
- * Decorative field of slowly drifting dots, drawn in the canvas's CSS `color`.
- * Animates only when motion is allowed; otherwise renders a single still frame.
+ * Decorative dots drawn in the canvas's CSS `color`. They drift and twinkle,
+ * and part as the cursor moves through them. With motion off they hold still.
  */
 export function ParticleField({
   density = 0.9,
-  maxParticles = 140,
-  interactive = true,
   className,
 }: ParticleFieldProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -67,16 +66,14 @@ export function ParticleField({
     const context = canvas?.getContext("2d");
     if (!canvas || !context) return;
 
-    const reducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
     const finePointer = window.matchMedia("(pointer: fine)");
-
+    const pointer = { x: -Infinity, y: -Infinity, movedAt: -Infinity };
     let width = 0;
     let height = 0;
     let color = "#fff";
     let particles: Particle[] = [];
     let frame = 0;
     let lastTime = 0;
-    const pointer = { x: -Infinity, y: -Infinity };
 
     function resize() {
       const rect = canvas!.getBoundingClientRect();
@@ -88,9 +85,9 @@ export function ParticleField({
       context!.setTransform(ratio, 0, 0, ratio, 0, 0);
       color = getComputedStyle(canvas!).color;
 
-      // Keep existing particles where possible so a resize doesn't "reset" the field.
+      // Keep existing particles so a resize doesn't reset the field.
       const target = Math.min(
-        maxParticles,
+        MAX_PARTICLES,
         Math.round(((width * height) / 10_000) * density),
       );
       particles = particles.slice(0, target);
@@ -101,12 +98,12 @@ export function ParticleField({
       while (particles.length < target) {
         particles.push(createParticle(width, height));
       }
-
-      if (reducedMotion.matches) draw(0);
+      if (!frame) draw(0);
     }
 
-    function step(seconds: number, time: number) {
-      const decay = Math.pow(PUSH_DECAY, seconds * 60);
+    function step(seconds: number, now: number) {
+      const decay = PUSH_DECAY ** (seconds * 60);
+      const pushing = now - pointer.movedAt < POINTER_ACTIVE_MS;
 
       for (const p of particles) {
         p.heading += random(-WANDER, WANDER) * seconds;
@@ -114,10 +111,10 @@ export function ParticleField({
         const dx = p.x - pointer.x;
         const dy = p.y - pointer.y;
         const distance = Math.hypot(dx, dy);
-        if (distance > 0 && distance < POINTER_RADIUS) {
+        if (pushing && distance > 0 && distance < POINTER_RADIUS) {
           const force = (1 - distance / POINTER_RADIUS) ** 2 * POINTER_STRENGTH;
-          p.pushX += (dx / distance) * force * seconds * 4;
-          p.pushY += (dy / distance) * force * seconds * 4;
+          p.pushX += (dx / distance) * force * seconds;
+          p.pushY += (dy / distance) * force * seconds;
         }
         p.pushX *= decay;
         p.pushY *= decay;
@@ -130,16 +127,18 @@ export function ParticleField({
         if (p.y < -EDGE) p.y = height + EDGE;
         else if (p.y > height + EDGE) p.y = -EDGE;
       }
-
-      draw(time);
     }
 
-    function draw(time: number) {
+    /** `twinkle` is 0 for a still frame. */
+    function draw(now: number, twinkle = 0) {
       context!.clearRect(0, 0, width, height);
       context!.fillStyle = color;
       for (const p of particles) {
-        const twinkle = Math.sin(time * p.twinkleRate + p.twinklePhase) * 0.15;
-        context!.globalAlpha = Math.max(0, Math.min(1, p.alpha + twinkle));
+        const flicker = Math.sin((now / 1000) * p.twinkleRate + p.twinklePhase);
+        context!.globalAlpha = Math.min(
+          1,
+          Math.max(0, p.alpha + flicker * twinkle),
+        );
         context!.beginPath();
         context!.arc(p.x, p.y, p.radius, 0, Math.PI * 2);
         context!.fill();
@@ -151,13 +150,16 @@ export function ParticleField({
       // Clamp so returning to a background tab doesn't teleport particles.
       const seconds = Math.min((now - lastTime) / 1000, 0.05);
       lastTime = now;
-      step(seconds, now / 1000);
+      step(seconds, now);
+      draw(now, TWINKLE);
       frame = requestAnimationFrame(tick);
     }
 
-    function start() {
+    /** Animates while motion is on; otherwise holds a still frame. */
+    function sync() {
       cancelAnimationFrame(frame);
-      if (reducedMotion.matches) {
+      frame = 0;
+      if (isMotionOff()) {
         draw(0);
         return;
       }
@@ -166,38 +168,34 @@ export function ParticleField({
     }
 
     function onPointerMove(event: PointerEvent) {
-      if (!interactive || !finePointer.matches) return;
+      if (!finePointer.matches) return;
       const rect = canvas!.getBoundingClientRect();
       pointer.x = event.clientX - rect.left;
       pointer.y = event.clientY - rect.top;
-    }
-
-    function onPointerLeave() {
-      pointer.x = -Infinity;
-      pointer.y = -Infinity;
+      pointer.movedAt = performance.now();
     }
 
     const observer = new ResizeObserver(resize);
     observer.observe(canvas);
     resize();
-    start();
+    sync();
 
-    reducedMotion.addEventListener("change", start);
+    const unsubscribe = subscribeToMotion(sync);
     window.addEventListener("pointermove", onPointerMove, { passive: true });
-    document.documentElement.addEventListener("pointerleave", onPointerLeave);
 
     return () => {
       cancelAnimationFrame(frame);
       observer.disconnect();
-      reducedMotion.removeEventListener("change", start);
+      unsubscribe();
       window.removeEventListener("pointermove", onPointerMove);
-      document.documentElement.removeEventListener(
-        "pointerleave",
-        onPointerLeave,
-      );
     };
-  }, [density, maxParticles, interactive]);
+  }, [density]);
 
-  const classes = [styles.canvas, className].filter(Boolean).join(" ");
-  return <canvas ref={canvasRef} className={classes} aria-hidden="true" />;
+  return (
+    <canvas
+      ref={canvasRef}
+      className={cx(styles.canvas, className)}
+      aria-hidden="true"
+    />
+  );
 }

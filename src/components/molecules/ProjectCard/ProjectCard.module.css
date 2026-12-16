@@ -1,0 +1,133 @@
+.card {
+  --_radius: calc(var(--radius-small) * 2);
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-6);
+  height: 100%;
+}
+
+.frame {
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  border-radius: var(--_radius);
+  background-color: var(--color-surface-raised);
+}
+
+.bar {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  padding: var(--space-2) var(--space-3);
+  border-block-end: 1px solid var(--color-border);
+}
+
+.dots {
+  display: flex;
+  gap: 0.3rem;
+}
+
+.dots span {
+  width: 0.5rem;
+  height: 0.5rem;
+  border: 1px solid var(--color-decoration);
+  border-radius: 50%;
+}
+
+.url {
+  overflow: hidden;
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.media {
+  overflow: hidden;
+  aspect-ratio: 16 / 10;
+}
+
+.image {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: top;
+  transition:
+    filter var(--motion-duration-slow) var(--motion-ease-standard),
+    transform var(--motion-duration-slow) var(--motion-ease-standard);
+}
+
+.body {
+  display: grid;
+  gap: var(--space-3);
+  justify-items: start;
+}
+
+.name {
+  font-size: var(--font-size-300);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-snug);
+}
+
+.link {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* Stretch the link over the whole card. */
+.link::after {
+  content: "";
+  position: absolute;
+  inset: calc(var(--space-2) * -1);
+  border-radius: var(--_radius);
+}
+
+.link:focus-visible {
+  outline: none;
+}
+
+.link:focus-visible::after {
+  outline: var(--focus-ring-width) solid var(--focus-ring-color);
+}
+
+.description {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-200);
+}
+
+.visit {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  margin-block-start: var(--space-1);
+  font-size: var(--font-size-100);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.02em;
+}
+
+.visitIcon {
+  transition: transform var(--motion-duration-base) var(--motion-ease-standard);
+}
+
+/* Screenshots rest in grayscale and bloom into color on hover/focus.
+   Touch devices, which can't hover, always show color. */
+@media (hover: hover) {
+  .image {
+    filter: grayscale(1);
+  }
+
+  .card:hover .image,
+  .card:focus-within .image {
+    filter: none;
+    transform: scale(var(--motion-hover-scale));
+  }
+
+  .card:hover .visitIcon,
+  .card:focus-within .visitIcon {
+    transform: translate(
+      calc(var(--motion-nudge-distance) * 0.5),
+      calc(var(--motion-nudge-distance) * -0.5)
+    );
+  }
+}

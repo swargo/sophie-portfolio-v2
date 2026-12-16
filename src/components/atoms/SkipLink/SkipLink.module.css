@@ -1,0 +1,17 @@
+.link {
+  position: fixed;
+  top: var(--space-3);
+  left: var(--space-3);
+  z-index: 100;
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-small);
+  background-color: var(--color-text);
+  color: var(--color-surface);
+  font-weight: var(--font-weight-medium);
+  text-decoration: none;
+  transform: translateY(calc(-100% - var(--space-6)));
+}
+
+.link:focus-visible {
+  transform: none;
+}

@@ -1,0 +1,189 @@
+.hero {
+  /* Follow-on content starts when the headline is ~75% revealed. */
+  --_settle: calc(var(--_words) * var(--motion-word-stagger) * 0.75);
+
+  position: relative;
+  display: grid;
+  align-items: center;
+  min-height: calc(100svh - var(--size-header-height));
+  padding-block: var(--space-16) var(--space-24);
+  overflow: clip;
+}
+
+.particles {
+  position: absolute;
+  inset: 0;
+  color: var(--color-text);
+  opacity: 0.55;
+  /* Fade the field out toward the bottom so the next section starts clean. */
+  mask-image: linear-gradient(to bottom, black 55%, transparent);
+  animation: fade-in var(--motion-duration-enter) var(--motion-ease-standard)
+    var(--_settle) backwards;
+}
+
+.inner {
+  position: relative;
+  display: grid;
+  gap: var(--space-8);
+  transform-origin: center top;
+}
+
+/* The opening recedes as soon as the reader scrolls. */
+@supports (animation-timeline: view()) {
+  .inner {
+    animation: hero-recede linear both;
+    animation-timeline: view(block var(--size-header-height) 0px);
+    animation-range: exit 0% exit 90%;
+  }
+}
+
+@keyframes hero-recede {
+  to {
+    opacity: 0;
+    transform: translate3d(0, calc(var(--motion-recede-distance) * -3), 0)
+      /* 2.5× the standard recede (1 with reduced motion). */
+      scale(calc(1 - (1 - var(--motion-recede-scale)) * 2.5));
+  }
+}
+
+.badge {
+  justify-self: start;
+}
+
+.badge,
+.tagline {
+  animation: rise var(--motion-duration-enter) var(--motion-ease-standard) both;
+}
+
+.intro,
+.actions {
+  animation: rise var(--motion-duration-enter) var(--motion-ease-standard)
+    var(--_settle) both;
+}
+
+.intro {
+  max-width: 42ch;
+  color: var(--color-text-muted);
+  font-size: var(--font-size-300);
+  font-weight: var(--font-weight-light);
+  text-wrap: pretty;
+}
+
+.headline {
+  max-width: 16ch;
+  font-size: var(--text-headline-size);
+  font-weight: var(--font-weight-extralight);
+  letter-spacing: var(--letter-spacing-snug);
+  line-height: var(--line-height-heading);
+}
+
+.details {
+  display: grid;
+  gap: var(--space-12);
+  margin-block-start: var(--space-4);
+}
+
+@media (min-width: 56em) {
+  .details {
+    grid-template-columns: auto 1fr;
+    align-items: end;
+    justify-content: space-between;
+  }
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
+.checklist {
+  display: grid;
+  gap: var(--space-3);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-200);
+}
+
+@media (min-width: 56em) {
+  .checklist {
+    justify-self: end;
+  }
+}
+
+.checkItem {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+  animation: rise var(--motion-duration-enter) var(--motion-ease-standard)
+    calc(var(--_settle) + var(--_index) * 90ms * var(--motion-delay-scale)) both;
+}
+
+.checkIcon {
+  color: var(--color-text);
+  font-size: 1.25em;
+}
+
+/* Scroll cue: a dot slides down a short line, on a loop. */
+.cue {
+  position: absolute;
+  inset-block-end: var(--space-6);
+  inset-inline-start: 50%;
+  display: grid;
+  justify-items: center;
+  gap: var(--space-2);
+  translate: -50% 0;
+  color: var(--color-text-muted);
+  font-size: 0.6875rem;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+  animation: fade-in var(--motion-duration-enter) var(--motion-ease-standard)
+    calc(var(--_settle) + 400ms * var(--motion-delay-scale)) backwards;
+}
+
+.cueLine {
+  position: relative;
+  width: 1px;
+  height: 2.5rem;
+  overflow: hidden;
+  background-color: var(--color-border);
+}
+
+.cueLine::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  top: 0;
+  height: 40%;
+  background-color: var(--color-text);
+  animation: cue var(--motion-cue-duration) var(--motion-ease-emphasized)
+    infinite;
+}
+
+@keyframes cue {
+  from {
+    transform: translateY(-100%);
+  }
+  to {
+    transform: translateY(250%);
+  }
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--motion-enter-distance), 0);
+  }
+}
+
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+
+/* Short screens: the cue would collide with the content. */
+@media (max-height: 40rem) {
+  .cue {
+    display: none;
+  }
+}

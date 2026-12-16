@@ -5,6 +5,10 @@ html {
   font-family: var(--font-family-sans);
   font-size: 100%;
   line-height: var(--line-height-body);
+  scroll-behavior: var(--motion-scroll-behavior);
+  scroll-padding-top: var(--size-header-height);
+  /* Keeps focused items clear of the fixed Pause motion control. */
+  scroll-padding-bottom: var(--space-16);
 }
 
 body {

@@ -1,0 +1,16 @@
+.grid {
+  display: grid;
+  gap: var(--space-12) var(--space-8);
+}
+
+@media (min-width: 40em) {
+  .grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+@media (min-width: 64em) {
+  .grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}

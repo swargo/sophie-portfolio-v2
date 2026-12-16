@@ -16,29 +16,29 @@
   --_direction: -1;
 }
 
-/* Stretched target: the pseudo-element fills the positioned ancestor, and
-   carries the focus ring so it outlines the whole clickable area. */
-.stretched::after {
+/* The pseudo-element stretches the target over the positioned ancestor and
+   carries the focus ring, so the ring outlines the whole clickable area. */
+.link::after {
   content: "";
   position: absolute;
   inset: 0;
 }
 
-.stretched:focus-visible {
+.link:focus-visible {
   outline: none;
 }
 
-.stretched:focus-visible::after {
+.link:focus-visible::after {
   outline: var(--focus-ring-width) solid var(--focus-ring-color);
   outline-offset: calc(var(--space-4) * -1);
 }
 
-/* Entrance: rise + un-blur. Lives on its own wrapper so its transform
-   never fights the ambient float. */
+/* Entrance and float live on separate wrappers so their transforms don't
+   fight. */
 .enter {
   display: inline-block;
   animation: enter var(--motion-duration-enter) var(--motion-ease-standard)
-    var(--_enter-delay, 0ms) both;
+    calc(var(--_enter-delay) * var(--motion-delay-scale)) both;
 }
 
 @keyframes enter {
@@ -49,33 +49,24 @@
   }
 }
 
-/* Ambient float: a slow figure-eight-ish drift with a hint of tilt. */
+/* A continuous slow drift with a hint of tilt. The two variants loop at
+   different rates and phases, so the words never move in step. */
 .float {
   display: inline-flex;
   align-items: center;
   gap: 0.3em;
-  /* Set the display size here too so the em-sized arrow scales with the word. */
+  /* Also set here so the em-sized arrow scales with the word. */
   font-size: var(--text-display-size);
-  animation: float var(--_float-duration) var(--motion-ease-ambient)
-    var(--_float-delay) infinite;
-  will-change: transform;
-}
-
-.a {
-  --_float-duration: var(--motion-float-duration-a);
-  --_float-delay: 0s;
+  animation: float var(--motion-float-duration-a) var(--motion-ease-ambient)
+    infinite;
 }
 
 .b {
-  --_float-duration: var(--motion-float-duration-b);
-  --_float-delay: calc(var(--motion-float-duration-b) * -0.4);
+  animation-duration: var(--motion-float-duration-b);
+  animation-delay: calc(var(--motion-float-duration-b) * -0.4);
 }
 
 @keyframes float {
-  0%,
-  100% {
-    transform: translate3d(0, 0, 0) rotate(0deg);
-  }
   33% {
     transform: translate3d(
         calc(var(--motion-float-distance) * 0.25),
@@ -94,7 +85,7 @@
   }
 }
 
-/* Arrow nudges in the direction it points on hover / keyboard focus. */
+/* The arrow nudges the way it points on hover and keyboard focus. */
 .arrow {
   transform: translateX(var(--_nudge));
   transition: transform var(--motion-duration-base) var(--motion-ease-standard);

@@ -1,0 +1,17 @@
+.frame {
+  display: flex;
+  flex-direction: column;
+  min-height: 100dvh;
+  /* Paints the tone set by the nearest data-tone ancestor. */
+  background-color: var(--color-surface);
+  color: var(--color-text);
+}
+
+.main {
+  flex: 1;
+}
+
+/* Focus lands here from the skip link; the content itself is the cue. */
+.main:focus {
+  outline: none;
+}

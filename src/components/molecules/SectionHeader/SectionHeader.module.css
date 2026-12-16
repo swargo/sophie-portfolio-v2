@@ -1,0 +1,80 @@
+.header {
+  position: relative;
+  isolation: isolate;
+  display: grid;
+  gap: var(--space-4);
+  margin-block-end: clamp(var(--space-8), 6vh, var(--space-16));
+}
+
+.description {
+  color: var(--color-text-muted);
+}
+
+/* Oversized outlined section number, drifting against the scroll. */
+.numeral {
+  position: absolute;
+  inset-block-start: 50%;
+  inset-inline-end: 0;
+  z-index: -1;
+  translate: 0 -50%;
+  color: transparent;
+  font-size: var(--font-size-900);
+  font-weight: var(--font-weight-extralight);
+  line-height: var(--line-height-tight);
+  letter-spacing: var(--letter-spacing-tight);
+  pointer-events: none;
+  user-select: none;
+  -webkit-text-stroke: 1px var(--color-decoration);
+}
+
+/* Stacked: the numeral joins the flow above the eyebrow, a little smaller. */
+.header[data-numeral="above"] .numeral {
+  --_drift: 0.3;
+
+  position: static;
+  translate: none;
+  margin-block-end: -0.2em;
+  font-size: clamp(5rem, 2.5rem + 8vw, 9rem);
+}
+
+@media (max-width: 40em) {
+  .header .numeral {
+    --_drift: 0.3;
+
+    position: static;
+    translate: none;
+    margin-block-end: -0.2em;
+    font-size: 6rem;
+  }
+}
+
+@supports (animation-timeline: view()) {
+  .numeral {
+    animation: parallax linear both;
+    animation-timeline: view();
+    animation-range: cover;
+  }
+}
+
+@keyframes parallax {
+  from {
+    transform: translate3d(
+      0,
+      calc(var(--motion-parallax-distance) * var(--_drift, 1)),
+      0
+    );
+  }
+  to {
+    transform: translate3d(
+      0,
+      calc(var(--motion-parallax-distance) * var(--_drift, 1) * -1),
+      0
+    );
+  }
+}
+
+@media (forced-colors: active) {
+  .numeral {
+    display: none;
+  }
+}

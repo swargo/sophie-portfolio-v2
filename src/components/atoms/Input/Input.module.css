@@ -1,0 +1,25 @@
+/* Shared by Input and TextArea. */
+.control {
+  width: 100%;
+  min-height: 3rem;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-border-control);
+  border-radius: var(--radius-small);
+  background-color: var(--color-surface-raised);
+  color: var(--color-text);
+  /* At least 16px so iOS doesn't zoom the page on focus. */
+  font-size: var(--font-size-200);
+  transition: border-color var(--motion-duration-quick)
+    var(--motion-ease-standard);
+}
+
+@media (hover: hover) {
+  .control:hover {
+    border-color: var(--color-text);
+  }
+}
+
+.control:focus-visible {
+  border-color: var(--color-text);
+  outline-offset: 2px;
+}

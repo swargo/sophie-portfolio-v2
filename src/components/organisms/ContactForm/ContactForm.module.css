@@ -1,0 +1,46 @@
+.form {
+  display: grid;
+  gap: var(--space-6);
+  justify-items: start;
+}
+
+.form > :not(button) {
+  width: 100%;
+}
+
+.note {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-100);
+}
+
+.honeypot {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+
+.error {
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--color-text);
+  border-radius: var(--radius-small);
+  font-size: var(--font-size-200);
+}
+
+.success {
+  display: grid;
+  gap: var(--space-4);
+  justify-items: start;
+}
+
+.successHeading {
+  font-size: var(--text-title-size);
+  font-weight: var(--font-weight-light);
+  line-height: var(--line-height-snug);
+}
+
+.successHeading:focus {
+  outline: none;
+}

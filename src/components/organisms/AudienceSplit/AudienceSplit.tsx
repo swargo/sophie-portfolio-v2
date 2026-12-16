@@ -17,24 +17,18 @@ export interface AudienceOption {
 export interface AudienceSplitProps {
   /** Accessible name for the navigation landmark. */
   label: string;
-  /** Exactly two options: the first fills the start half, the second the end half. */
   options: readonly [AudienceOption, AudienceOption];
 }
 
 const ENTER_STAGGER_MS = 180;
 
-/** Matches the stacked-layout breakpoint in AudienceSplit.module.css. */
+/** Keep in sync with the stacked breakpoint in AudienceSplit.module.css. */
 const STACKED_QUERY = "(max-width: 48em)";
 
 /**
- * Full-viewport, two-panel chooser. Each panel is entirely clickable but is
- * exposed as a single link. Panels sit side by side, and stack below 48em.
- *
- * Choosing a panel floods the page with its color before navigating: a wipe
- * in the arrow's direction side by side, a radial bloom when stacked.
- *
- * A single particle layer spans both panels and inverts against whichever
- * surface is beneath each dot.
+ * Two full-height panels, each a single link. Choosing one floods the page
+ * with its color before navigating: a wipe in the arrow's direction side by
+ * side, a radial bloom when stacked.
  */
 export function AudienceSplit({ label, options }: AudienceSplitProps) {
   const { overlayRef, active, takeover } = usePageTakeover();
@@ -55,16 +49,14 @@ export function AudienceSplit({ label, options }: AudienceSplitProps) {
               label={option.label}
               description={option.description}
               arrow={option.arrow}
-              float={index === 0 ? "a" : "b"}
+              variant={index === 0 ? "a" : "b"}
               enterDelay={index * ENTER_STAGGER_MS}
-              stretched
               className={styles.link}
               onClick={(event) =>
                 takeover(event, {
                   href: option.href,
                   tone: option.tone,
-                  panel:
-                    event.currentTarget.parentElement ?? event.currentTarget,
+                  panel: event.currentTarget.parentElement!,
                   shape: window.matchMedia(STACKED_QUERY).matches
                     ? "radial"
                     : "wipe",

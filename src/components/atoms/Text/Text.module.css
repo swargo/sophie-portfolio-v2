@@ -9,9 +9,17 @@
   line-height: var(--line-height-tight);
 }
 
+.headline {
+  font-size: var(--text-headline-size);
+  font-weight: var(--font-weight-extralight);
+  letter-spacing: var(--letter-spacing-snug);
+  line-height: var(--line-height-heading);
+  text-wrap: balance;
+}
+
 .title {
   font-size: var(--text-title-size);
-  font-weight: var(--font-weight-medium);
+  font-weight: var(--font-weight-light);
   letter-spacing: var(--letter-spacing-tight);
   line-height: var(--line-height-snug);
   text-wrap: balance;

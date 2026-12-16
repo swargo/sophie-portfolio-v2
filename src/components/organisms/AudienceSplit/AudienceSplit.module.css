@@ -1,14 +1,20 @@
 .nav {
+  /* The chosen word and the particles fade out together at the very end of
+     a takeover. */
+  --_fade-out-delay: calc(
+    var(--motion-duration-takeover) - var(--motion-duration-base)
+  );
+
   position: relative;
   min-height: 100dvh;
 }
 
 .list {
-  --_grow: 1.08fr;
-  --_shrink: 0.92fr;
+  --_start: 1fr;
+  --_end: 1fr;
 
   display: grid;
-  grid-template-columns: 1fr 1fr;
+  grid-template-columns: var(--_start) var(--_end);
   min-height: 100dvh;
   transition:
     grid-template-columns var(--motion-duration-slow)
@@ -16,22 +22,26 @@
     grid-template-rows var(--motion-duration-slow) var(--motion-ease-standard);
 }
 
-/* The active half widens slightly — on hover, or on keyboard focus. */
+/* The hovered or focused half widens slightly. */
 .list:has(> [data-side="start"] :focus-visible) {
-  grid-template-columns: var(--_grow) var(--_shrink);
+  --_start: 1.08fr;
+  --_end: 0.92fr;
 }
 
 .list:has(> [data-side="end"] :focus-visible) {
-  grid-template-columns: var(--_shrink) var(--_grow);
+  --_start: 0.92fr;
+  --_end: 1.08fr;
 }
 
 @media (hover: hover) {
   .list:has(> [data-side="start"]:hover) {
-    grid-template-columns: var(--_grow) var(--_shrink);
+    --_start: 1.08fr;
+    --_end: 0.92fr;
   }
 
   .list:has(> [data-side="end"]:hover) {
-    grid-template-columns: var(--_shrink) var(--_grow);
+    --_start: 0.92fr;
+    --_end: 1.08fr;
   }
 }
 
@@ -53,8 +63,7 @@
   }
 }
 
-/* Offset composition: start word sits high and hugs the seam,
-   end word sits low and hugs the seam from the other side. */
+/* Offset composition: one word high, one low, both hugging the seam. */
 .panel[data-side="start"] {
   grid-template-rows: 3fr auto 5fr;
   justify-items: end;
@@ -63,8 +72,8 @@
 .panel[data-side="end"] {
   grid-template-rows: 5fr auto 3fr;
   justify-items: start;
-  /* Invisible normally; becomes a visible divider in forced-colors mode,
-     where the two background colors are replaced by a single system color. */
+  /* Invisible normally; a visible divider in forced-colors mode, where both
+     panels get the same system background. */
   border-inline-start: 1px solid transparent;
 }
 
@@ -72,43 +81,31 @@
   grid-row: 2;
 }
 
-/* ─── Particles ────────────────────────────────────────────────────── */
-
-/* One layer over both panels; the difference blend makes each dot black on
-   the light panel and white on the dark one, wherever the seam moves.
-   Stacked above the takeover layer too, so dots keep inverting as the color
-   spreads beneath them. */
+/* One particle layer over both panels. The difference blend makes each dot
+   the inverse of whatever is beneath it, including the takeover layer. */
 .particles {
   position: absolute;
   inset: 0;
   z-index: 3;
   color: var(--color-blend-invert);
   mix-blend-mode: difference;
-  transition: opacity var(--motion-duration-base) var(--motion-ease-standard);
-  /* Fades in once the words have arrived. `backwards` (not `both`) so the
-     takeover rule below can still change opacity afterwards. */
-  animation: particles-in var(--motion-duration-enter)
-    var(--motion-ease-standard) var(--motion-duration-slow) backwards;
+  transition: opacity var(--motion-duration-base) var(--motion-ease-standard)
+    var(--_fade-out-delay);
+  /* `backwards`, not `both`, so the takeover can still fade it out. */
+  animation: fade-in var(--motion-duration-enter) var(--motion-ease-standard)
+    var(--motion-duration-slow) backwards;
 }
 
-@keyframes particles-in {
+@keyframes fade-in {
   from {
     opacity: 0;
   }
 }
 
-/* Fade out alongside the chosen word, just before the new page arrives. */
-.nav:has(.takeover[data-active]) .particles {
-  opacity: 0;
-  transition-delay: calc(
-    var(--motion-duration-takeover) - var(--motion-duration-base)
-  );
-}
-
 /* ─── Takeover ─────────────────────────────────────────────────────── */
 
-/* Full-screen layer in the chosen tone. Its clip-path is animated from
-   script (see usePageTakeover); hidden until a panel is chosen. */
+/* Full-screen layer in the chosen tone; usePageTakeover animates its
+   clip-path. The chosen panel rides above it so its word stays put. */
 .takeover {
   position: fixed;
   inset: 0;
@@ -122,40 +119,28 @@
   visibility: visible;
 }
 
-/* The chosen panel rides above the layer so its word stays put while the
-   color spreads, then fades out just before the new page arrives. */
 .panel[data-active] {
   z-index: 2;
   background-color: var(--color-surface);
 }
 
-.panel[data-active] .link {
+.panel[data-active] .link,
+.nav:has(.takeover[data-active]) .particles {
   opacity: 0;
   transition: opacity var(--motion-duration-base) var(--motion-ease-standard)
-    calc(var(--motion-duration-takeover) - var(--motion-duration-base));
+    var(--_fade-out-delay);
 }
 
-/* ─── Stacked (below --bp-split) ───────────────────────────────────── */
+/* ─── Stacked (below 48em) ─────────────────────────────────────────── */
 
 @media (max-width: 48em) {
   .list {
     grid-template-columns: none;
-    grid-template-rows: 1fr 1fr;
-  }
-
-  .list:has(> [data-side="start"] :focus-visible) {
-    grid-template-columns: none;
-    grid-template-rows: var(--_grow) var(--_shrink);
-  }
-
-  .list:has(> [data-side="end"] :focus-visible) {
-    grid-template-columns: none;
-    grid-template-rows: var(--_shrink) var(--_grow);
+    grid-template-rows: var(--_start) var(--_end);
   }
 
   .panel {
-    /* Keep a single word from overflowing a narrow panel when the user has
-       enlarged their default text size. */
+    /* Keeps one word from overflowing a narrow panel at large text sizes. */
     --text-display-size: min(var(--font-size-800), 12vw);
   }
 

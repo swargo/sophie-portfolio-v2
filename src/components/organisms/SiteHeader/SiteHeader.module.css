@@ -1,0 +1,71 @@
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: var(--size-header-height);
+  border-block-end: 1px solid transparent;
+  background-color: color-mix(in srgb, var(--color-surface) 82%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+/* Bottom rule appears over the first few rem of scrolling. */
+@supports (animation-timeline: scroll()) {
+  .header {
+    animation: header-rule linear both;
+    animation-timeline: scroll();
+    animation-range: 0 8rem;
+  }
+}
+
+@keyframes header-rule {
+  to {
+    border-block-end-color: var(--color-border);
+  }
+}
+
+.inner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-6);
+  height: 100%;
+}
+
+.brand {
+  display: grid;
+  color: inherit;
+  line-height: var(--line-height-snug);
+  text-decoration: none;
+}
+
+.name {
+  font-size: var(--font-size-200);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.02em;
+}
+
+.role {
+  color: var(--color-text-muted);
+  font-size: 0.75rem;
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+}
+
+.list {
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+@media (max-width: 40em) {
+  .list [data-collapsible] {
+    display: none;
+  }
+}
+
+@media (forced-colors: active) {
+  .header {
+    border-block-end-color: CanvasText;
+  }
+}

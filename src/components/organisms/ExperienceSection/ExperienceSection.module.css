@@ -1,0 +1,17 @@
+.list {
+  border-block-end: 1px solid var(--color-border);
+}
+
+.toolkit {
+  display: grid;
+  gap: var(--space-4);
+  margin-block-start: var(--space-12);
+}
+
+.toolkitHeading {
+  color: var(--color-text-muted);
+  font-size: var(--text-caption-size);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: var(--letter-spacing-wide);
+  text-transform: uppercase;
+}

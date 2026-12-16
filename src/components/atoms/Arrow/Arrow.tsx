@@ -1,4 +1,5 @@
 import styles from "./Arrow.module.css";
+import { cx } from "@/utils/cx";
 
 export type ArrowDirection = "left" | "right";
 
@@ -7,17 +8,11 @@ export interface ArrowProps {
   className?: string;
 }
 
-/**
- * Decorative arrow, sized to the surrounding text (1em tall) and drawn in
- * `currentColor`. Always hidden from assistive technology — the meaning it
- * carries must be expressed in the accompanying text.
- */
+/** Decorative arrow sized to the surrounding text. Hidden from assistive tech. */
 export function Arrow({ direction, className }: ArrowProps) {
-  const classes = [styles.arrow, className].filter(Boolean).join(" ");
-
   return (
     <svg
-      className={classes}
+      className={cx(styles.arrow, className)}
       viewBox="0 0 40 24"
       fill="none"
       aria-hidden="true"

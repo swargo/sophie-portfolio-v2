@@ -1,0 +1,47 @@
+.link {
+  position: relative;
+  display: inline-block;
+  /* Pads the hit area to 32px tall without changing the visual rhythm. */
+  padding-block: var(--space-2);
+  color: var(--color-text-muted);
+  font-size: var(--font-size-100);
+  font-weight: var(--font-weight-medium);
+  letter-spacing: 0.02em;
+  text-decoration: none;
+  transition: color var(--motion-duration-quick) var(--motion-ease-standard);
+}
+
+/* Underline draws in from the left on hover/focus; stays for the current page. */
+.link::after {
+  content: "";
+  position: absolute;
+  inset-inline: 0;
+  inset-block-end: calc(var(--space-2) - 0.35em);
+  height: 1px;
+  background-color: currentColor;
+  transform: scaleX(0);
+  transform-origin: right;
+  transition: transform var(--motion-duration-base) var(--motion-ease-standard);
+}
+
+.link:focus-visible,
+.link[aria-current="page"] {
+  color: var(--color-text);
+}
+
+.link:focus-visible::after,
+.link[aria-current="page"]::after {
+  transform: scaleX(1);
+  transform-origin: left;
+}
+
+@media (hover: hover) {
+  .link:hover {
+    color: var(--color-text);
+  }
+
+  .link:hover::after {
+    transform: scaleX(1);
+    transform-origin: left;
+  }
+}

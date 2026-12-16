@@ -1,6 +1,7 @@
 import Link from "next/link";
 import type { ReactNode } from "react";
 import styles from "./TextLink.module.css";
+import { cx } from "@/utils/cx";
 
 export interface TextLinkProps {
   href: string;
@@ -9,10 +10,8 @@ export interface TextLinkProps {
 }
 
 export function TextLink({ href, className, children }: TextLinkProps) {
-  const classes = [styles.link, className].filter(Boolean).join(" ");
-
   return (
-    <Link href={href} className={classes}>
+    <Link href={href} className={cx(styles.link, className)}>
       {children}
     </Link>
   );

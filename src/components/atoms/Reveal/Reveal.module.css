@@ -1,0 +1,33 @@
+@supports (animation-timeline: view()) {
+  .reveal {
+    animation:
+      reveal linear both,
+      recede linear forwards;
+    /* Recede measures from below the sticky header, so items only dim as
+       they pass out of sight. */
+    animation-timeline: view(), view(block var(--size-header-height) 0px);
+    animation-range:
+      entry calc(5% + var(--_index) * 6%) entry calc(45% + var(--_index) * 6%),
+      exit 40% exit 100%;
+  }
+
+  /* Focus can scroll an item in mid-fade; never leave it faint (WCAG 2.4.11). */
+  .reveal:focus-within {
+    animation: none;
+  }
+}
+
+@keyframes reveal {
+  from {
+    opacity: 0;
+    transform: translate3d(0, var(--motion-reveal-distance), 0);
+  }
+}
+
+@keyframes recede {
+  to {
+    opacity: var(--motion-recede-opacity);
+    transform: translate3d(0, calc(var(--motion-recede-distance) * -1), 0)
+      scale(var(--motion-recede-scale));
+  }
+}

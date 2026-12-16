@@ -1,0 +1,18 @@
+.section {
+  text-align: center;
+}
+
+.layout {
+  display: grid;
+  justify-items: center;
+  gap: var(--space-6);
+}
+
+.heading {
+  max-width: 14ch;
+}
+
+.body {
+  color: var(--color-text-muted);
+  margin-block-end: var(--space-4);
+}

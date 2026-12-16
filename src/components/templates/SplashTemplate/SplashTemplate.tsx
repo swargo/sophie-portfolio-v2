@@ -8,7 +8,7 @@ export interface SplashTemplateProps {
   children: ReactNode;
 }
 
-/** Full-viewport page with no chrome — the content is the page. */
+/** Full-viewport page with no chrome: the content is the page. */
 export function SplashTemplate({ heading, children }: SplashTemplateProps) {
   return (
     <main className={styles.main}>

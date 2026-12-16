@@ -1,0 +1,95 @@
+.layout {
+  display: grid;
+  gap: var(--space-8);
+}
+
+@media (min-width: 56em) {
+  .layout {
+    grid-template-columns: 5fr 7fr;
+    align-items: center;
+    gap: var(--space-16);
+  }
+}
+
+.steps {
+  --_marker: 2.25rem;
+
+  position: relative;
+  display: grid;
+  gap: var(--space-8);
+}
+
+/* The track, and the fill that travels down it as you scroll. */
+.steps::before,
+.steps::after {
+  content: "";
+  position: absolute;
+  inset-block: calc(var(--_marker) / 2);
+  inset-inline-start: calc(var(--_marker) / 2);
+  z-index: 0;
+  width: 1px;
+  translate: -50% 0;
+}
+
+.steps::before {
+  background-color: var(--color-border);
+}
+
+.steps::after {
+  background-color: var(--color-text);
+  transform-origin: top;
+}
+
+@supports (animation-timeline: view()) {
+  .steps::after {
+    animation: fill linear both;
+    animation-timeline: view();
+    animation-range: cover 10% cover 50%;
+  }
+}
+
+@keyframes fill {
+  from {
+    transform: scaleY(0);
+  }
+}
+
+/* Above the line: each step's reveal animation creates its own stacking
+   context, so the markers' backgrounds must cover the line from here. */
+.step {
+  position: relative;
+  z-index: 1;
+  display: grid;
+  grid-template-columns: var(--_marker) 1fr;
+  gap: var(--space-6);
+  align-items: start;
+}
+
+.marker {
+  display: grid;
+  place-items: center;
+  width: var(--_marker);
+  height: var(--_marker);
+  border: 1px solid var(--color-text);
+  border-radius: 50%;
+  background-color: var(--color-surface);
+  font-size: var(--font-size-100);
+  font-variant-numeric: tabular-nums;
+}
+
+.content {
+  display: grid;
+  gap: var(--space-1);
+  padding-block-start: 0.3rem;
+}
+
+.title {
+  font-size: var(--font-size-300);
+  font-weight: var(--font-weight-regular);
+  line-height: var(--line-height-snug);
+}
+
+.description {
+  color: var(--color-text-muted);
+  font-size: var(--font-size-200);
+}

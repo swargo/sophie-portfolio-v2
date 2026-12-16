@@ -1,0 +1,12 @@
+.layout {
+  display: grid;
+  gap: var(--space-12);
+}
+
+@media (min-width: 56em) {
+  .layout {
+    grid-template-columns: 5fr 6fr;
+    align-items: start;
+    gap: var(--space-16);
+  }
+}
