@@ -1,7 +1,8 @@
+import { ipAddress } from "@vercel/functions";
 import { NextResponse, type NextRequest } from "next/server";
 import { Resend } from "resend";
+import { rateLimit } from "./rateLimit";
 
-const TO_ADDRESS = "sophie.wargo@gmail.com";
 const FROM_ADDRESS = "Portfolio Contact <contact@sophiewargo.com>";
 const MIN_TIME_ON_PAGE_MS = 2000;
 
@@ -13,11 +14,19 @@ function escapeHtml(value: string) {
     .replace(/"/g, "&quot;");
 }
 
-function fail(error: string, status = 400) {
-  return NextResponse.json({ error }, { status });
+function fail(error: string, status = 400, headers?: HeadersInit) {
+  return NextResponse.json({ error }, { status, headers });
 }
 
 export async function POST(request: NextRequest) {
+  // Checked first, so floods are turned away before any other work.
+  const limit = rateLimit(ipAddress(request) ?? "unknown");
+  if (!limit.allowed) {
+    return fail("Too many messages. Please try again in a few minutes.", 429, {
+      "Retry-After": String(limit.retryAfterSeconds),
+    });
+  }
+
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object") return fail("Invalid request.");
 
@@ -54,15 +63,15 @@ export async function POST(request: NextRequest) {
     return fail("Please enter a valid email address.");
   }
 
-  // Created per request so a missing key fails this request, not the build.
+  // Read per request so missing configuration fails this request, not the build.
   const apiKey = process.env.RESEND_API_KEY;
-  if (!apiKey)
+  const toAddress = process.env.CONTACT_TO_EMAIL;
+  if (!apiKey || !toAddress)
     return fail("Email is not configured. Please try again later.", 500);
-  const resend = new Resend(apiKey);
 
-  const { error } = await resend.emails.send({
+  const { error } = await new Resend(apiKey).emails.send({
     from: FROM_ADDRESS,
-    to: [TO_ADDRESS],
+    to: [toAddress],
     replyTo: cleanEmail,
     subject: `New message from ${cleanName}`,
     html: `

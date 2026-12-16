@@ -17,8 +17,16 @@ npm run format   # Prettier
 
 ## Environment
 
-`RESEND_API_KEY` is required for the contact form (`/api/contact`). Add it to
-`.env.local` locally and to the Vercel project settings.
+The contact form (`/api/contact`) needs two variables. See `.env.example`.
+
+| Variable           | Purpose                                                      |
+| ------------------ | ------------------------------------------------------------ |
+| `RESEND_API_KEY`   | Resend key, scoped to "Sending access" for `sophiewargo.com` |
+| `CONTACT_TO_EMAIL` | Where contact form messages are delivered                    |
+
+Set them in `.env.local` for local development (git-ignored) and in the Vercel
+project settings for deployments. The route also rate-limits each IP to 5
+messages per 10 minutes.
 
 ## Structure
 
