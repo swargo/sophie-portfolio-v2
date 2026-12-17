@@ -36,6 +36,14 @@ export const recruiters = {
         featured: true,
       },
       {
+        title: "Design System Adoption Dashboard",
+        company: "Sephora",
+        period: "2023 to present",
+        summary:
+          "A dashboard showing how developers actually use the design system. It surfaces where code is repeated instead of using a shared component, and which components and variants go unused, pointing to the new components and variants that would help teams most.",
+        tags: ["Design Systems", "Adoption Metrics", "Data Visualization"],
+      },
+      {
         title: "AI Design-to-Code Tooling",
         company: "Sephora",
         period: "2023 to present",
@@ -43,15 +51,6 @@ export const recruiters = {
           "Claude Code agents and skills that use Figma MCP to keep tokens and components in sync with code, plus a two-layer accessibility program: pre-commit WCAG checks and CI screen reader simulation. Custom ESLint rules for ADA compliance add a deterministic layer, so AI-generated code is held to the same standard every time.",
         metric: { value: "~60%", label: "drop in WCAG issues" },
         tags: ["AI Agents", "Figma MCP", "Accessibility", "ESLint"],
-      },
-      {
-        title: "Core Shopping Path Redesign",
-        company: "Sephora",
-        period: "2023 to present",
-        summary:
-          "Rebuilt the site's highest-traffic, highest-revenue path, from product listing to checkout, with accessibility at the forefront. Tech Lead on product listing and product detail pages, owning frontend architecture.",
-        metric: { value: "6–8", label: "web, iOS, and Android engineers led" },
-        tags: ["Tech Lead", "Frontend Architecture", "Accessibility"],
       },
       {
         title: "CSS Modules Migration",
@@ -71,14 +70,6 @@ export const recruiters = {
         metric: { value: "4", label: "brands, one system" },
         tags: ["Theming", "React", "Storybook"],
       },
-      {
-        title: "Company Style Guide",
-        company: "Paramount Acceptance",
-        period: "2018 to 2022",
-        summary:
-          "Created the company's first style guide, replacing one-off components and cutting duplicated work. Designed, prototyped, and usability tested UI, then built it as Angular components.",
-        tags: ["Style Guide", "UI Design", "Usability Testing", "Angular"],
-      },
     ] satisfies CaseStudyCardProps[],
   },
   focus: {
@@ -87,23 +78,23 @@ export const recruiters = {
     items: [
       {
         heading: "Design Systems",
-        body: "Component libraries, design tokens, and atomic architecture that keep products consistent across brands and platforms.",
+        body: "Building reusable components and shared foundations that help teams ship consistent, high-quality interfaces faster.",
       },
       {
         heading: "Accessibility",
-        body: "WCAG 2.1/2.2 certified. Accessibility is built into every component and checked automatically before code ships.",
+        body: "Certified by W3Cx in WAI0.1x: Introduction to Web Accessibility. I care deeply about making digital experiences accessible and enjoyable for everyone.",
       },
       {
         heading: "AI-Assisted Workflows",
-        body: "Claude Code agents and Figma MCP that sync design with code and get new projects to a working prototype faster.",
+        body: "Using AI tools thoughtfully to move from idea to working prototype faster, while keeping quality and craft in the loop.",
       },
       {
         heading: "Deterministic Guardrails",
-        body: "AI agents aren't deterministic, so the rules around them have to be. Custom ESLint rules I built for ADA compliance check every change the same way, keeping output predictable and consistent whether a person or an agent wrote it.",
+        body: "AI output can vary, so the checks around it shouldn't. I set up automated rules and reviews that hold every change to the same standard, whether a person or an agent wrote it.",
       },
       {
         heading: "Design & Code Parity",
-        body: "Partnering with UX on specs, motion tokens, and interaction states so what gets designed is what ships.",
+        body: "Working closely with designers, from early concepts through the final details, so what gets designed is what ships.",
       },
     ],
   },
