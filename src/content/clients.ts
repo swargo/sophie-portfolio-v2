@@ -83,10 +83,10 @@ export const clients = {
     ] satisfies ProjectCardProps[],
   },
   templates: {
-    eyebrow: "Templates",
-    heading: "Website Templates",
+    eyebrow: "Starting Points",
+    heading: "Website Starting Points",
     subheading:
-      "Ready-to-launch starting points, fully customizable with your content and branding.",
+      "Ready to launch, and fully customizable with your content and branding.",
     items: [
       {
         name: "Ecommerce",
