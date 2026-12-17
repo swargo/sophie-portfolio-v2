@@ -36,7 +36,12 @@ export function TemplatesSection({
       />
       <ul role="list" className={styles.list}>
         {items.map((item, i) => (
-          <Reveal as="li" index={i} key={item.name}>
+          <Reveal
+            as="li"
+            index={i}
+            key={item.name}
+            className={styles.item}
+          >
             <TemplateCard {...item} />
           </Reveal>
         ))}

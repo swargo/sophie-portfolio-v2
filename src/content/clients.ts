@@ -89,25 +89,32 @@ export const clients = {
       "Ready-to-launch starting points, fully customizable with your content and branding.",
     items: [
       {
-        name: "Ecommerce Template",
+        name: "Ecommerce",
         description:
-          "Sell products online with a clean storefront and secure payment processing.",
+          "Sell products online with a clean storefront and secure payment processing. Powered with Stripe.",
         demoUrl: "https://site-templates-tau.vercel.app/shop",
-        tags: ["Online Store", "Payments"],
+        tags: ["Online Store", "Payments", "Inventory Management"],
       },
       {
-        name: "Blog Template",
+        name: "Blog",
         description:
-          "A blog you can update yourself, with no developer needed to add new posts or pages.",
+          "Share news, stories and expertise with readable posts organized by category and author.",
         demoUrl: "https://site-templates-tau.vercel.app/blog",
-        tags: ["Blog", "Content Management"],
+        tags: ["Blog"],
       },
       {
-        name: "Scheduler Template",
+        name: "Scheduler",
         description:
           "Let customers book appointments directly from your website.",
         demoUrl: "https://site-templates-tau.vercel.app/scheduler",
         tags: ["Booking", "Scheduling"],
+      },
+      {
+        name: "Admin Panel",
+        description:
+          "One place to run your site: write, edit and delete blog posts, adjust your booking schedule, and manage inventory.",
+        demoUrl: "https://site-templates-tau.vercel.app/admin",
+        tags: ["Dashboard", "Content Management"],
       },
     ] satisfies TemplateCardProps[],
   },

@@ -1,3 +1,19 @@
 .list {
   border-block-end: 1px solid var(--color-border);
 }
+
+/* The columns live on the list so every row lines up: each item and its card
+   take them over with subgrid. */
+@media (min-width: 56em) {
+  .list {
+    display: grid;
+    grid-template-columns: minmax(12rem, 1fr) 2fr 1fr 9rem;
+    column-gap: var(--space-8);
+  }
+
+  .item {
+    display: grid;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
+  }
+}

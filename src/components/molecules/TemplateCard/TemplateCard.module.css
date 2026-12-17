@@ -6,9 +6,11 @@
   border-block-start: 1px solid var(--color-border);
 }
 
+/* In a list of templates the columns come from the list, so rows line up. */
 @media (min-width: 56em) {
   .row {
-    grid-template-columns: minmax(12rem, 1fr) 2fr auto 9rem;
+    grid-column: 1 / -1;
+    grid-template-columns: subgrid;
   }
 }
 
