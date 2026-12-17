@@ -113,7 +113,6 @@ export const clients = {
         name: "Admin Panel",
         description:
           "One place to run your site: write, edit and delete blog posts, adjust your booking schedule, and manage inventory.",
-        demoUrl: "https://site-templates-tau.vercel.app/admin",
         tags: ["Dashboard", "Content Management"],
       },
     ] satisfies TemplateCardProps[],
