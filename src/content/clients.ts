@@ -92,19 +92,21 @@ export const clients = {
         name: "Ecommerce Template",
         description:
           "Sell products online with a clean storefront and secure payment processing.",
+        demoUrl: "https://site-templates-tau.vercel.app/shop",
         tags: ["Online Store", "Payments"],
       },
       {
         name: "Blog Template",
         description:
           "A blog you can update yourself, with no developer needed to add new posts or pages.",
-        demoUrl: "https://blog-template-taupe-zeta.vercel.app",
+        demoUrl: "https://site-templates-tau.vercel.app/blog",
         tags: ["Blog", "Content Management"],
       },
       {
         name: "Scheduler Template",
         description:
           "Let customers book appointments directly from your website.",
+        demoUrl: "https://site-templates-tau.vercel.app/scheduler",
         tags: ["Booking", "Scheduling"],
       },
     ] satisfies TemplateCardProps[],
