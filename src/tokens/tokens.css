@@ -179,7 +179,6 @@
   --motion-word-stagger: calc(70ms * var(--motion-on));
   --motion-hover-scale: calc(1 + 0.03 * var(--motion-on));
   --motion-cue-duration: calc(2.4s * var(--motion-on));
-  --motion-pulse-duration: calc(2s * var(--motion-on));
   /* Multiplies every choreographed delay; 0 makes everything appear at once. */
   --motion-delay-scale: var(--motion-on);
 

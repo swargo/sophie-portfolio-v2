@@ -3,7 +3,12 @@ import styles from "./Icon.module.css";
 import { cx } from "@/utils/cx";
 
 export type IconName =
-  "check" | "arrow-right" | "arrow-up-right" | "pause" | "play";
+  | "check"
+  | "alert"
+  | "arrow-right"
+  | "arrow-up-right"
+  | "pause"
+  | "play";
 
 export interface IconProps {
   name: IconName;
@@ -15,6 +20,12 @@ const paths: Record<IconName, ReactNode> = {
     <>
       <circle cx="12" cy="12" r="9.25" />
       <path d="M8.5 12.25l2.25 2.25 4.75-4.75" />
+    </>
+  ),
+  alert: (
+    <>
+      <circle cx="12" cy="12" r="9.25" />
+      <path d="M12 7.5v5.5M12 16.5v.01" />
     </>
   ),
   "arrow-right": <path d="M4 12h15M13 6l6 6-6 6" />,
